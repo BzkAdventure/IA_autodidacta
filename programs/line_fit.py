@@ -1,5 +1,7 @@
 import random
 
+
+random.seed(1)
 def random_distribution(slope, intercept) ->list:
     points = []
     for i in range(0,11):
@@ -62,7 +64,64 @@ step(0.0001)
 step(0.01)
 step(10)
 
+#Let's do now a better approach to the error, with a fixed learning rate and derivative
+#we calculate the intercept's derivative with the new slope value (see then step_3)
+def step_2(learning_rate:float, diff:float)->float:
+    guessed_slope=0
+    guessed_intercept = 0
+    mse_final = 10000 #random number.
+    derivative_slope = 10000 #random number 
+    derivative_intercept = 10000 #random number
+    iteration_number = 0
+
+    while abs(derivative_slope)>0.0001 and abs(derivative_intercept)>0.0001:
+        derivative_slope = (mse(points, guessed_slope + diff, guessed_intercept) - mse(points, guessed_slope, guessed_intercept))/diff
+        step_slope = -learning_rate * derivative_slope
+
+        derivative_intercept = (mse(points, guessed_slope, guessed_intercept + diff) - mse(points, guessed_slope, guessed_intercept))/diff
+        step_intercept = -learning_rate * derivative_intercept
+
+        guessed_slope+=step_slope
+        guessed_intercept+=step_intercept
+
+        iteration_number+=1
 
     
+    mse_final = mse(points, guessed_slope, guessed_intercept)
+    print(f"total iterations: {iteration_number}")
+
+    return mse_final
+    
+
+def step_3(learning_rate:float, diff:float)->float:
+    guessed_slope=0
+    guessed_intercept = 0
+    mse_final = 10000 #random number.
+    derivative_slope = 10000 #random number 
+    derivative_intercept = 10000 #random number
+    iteration_number = 0
+
+    while abs(derivative_slope)>0.0001 and abs(derivative_intercept)>0.0001:
+        derivative_slope = (mse(points, guessed_slope + diff, guessed_intercept) - mse(points, guessed_slope, guessed_intercept))/diff
+        step_slope = -learning_rate * derivative_slope
+        guessed_slope+=step_slope #before the next derivative
 
 
+        derivative_intercept = (mse(points, guessed_slope, guessed_intercept + diff) - mse(points, guessed_slope, guessed_intercept))/diff
+        step_intercept = -learning_rate * derivative_intercept
+
+        guessed_intercept+=step_intercept
+
+        iteration_number+=1
+
+    
+    mse_final = mse(points, guessed_slope, guessed_intercept)
+    print(f"total iterations: {iteration_number}")
+
+    return mse_final
+
+print(step_2(0.05, 0.01))
+print(step_3(0.05, 0.01)) #this one takes less iterations, because it goes faster having the updated slope value
+#in conventional NNs, with thousands of parameters, it is not a good practice, because
+#calculating every parameter has to take into account all the others;
+#so step_2 function is better as it allow us to calculate all the derivatives in paralel in a GPU. 
