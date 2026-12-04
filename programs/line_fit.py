@@ -140,7 +140,6 @@ def analytic_derivative(points, guessed_slope, guessed_intercept) ->tuple:
     total_sl = 0
     total_inc = 0
 
-    num_sl, num_int = gradient_check(points, guessed_slope, guessed_intercept, 0.01)
     for point in points:  
         u = (point[0]*guessed_slope + guessed_intercept - point[1])
         outside_derivative = 2* u
@@ -154,9 +153,6 @@ def analytic_derivative(points, guessed_slope, guessed_intercept) ->tuple:
     avg_sl = total_sl / len(points)
     avg_inc = total_inc / len(points)
 
-
-    print(avg_sl, num_sl)
-    print(avg_inc, num_int)
 
     return avg_sl, avg_inc
 
@@ -178,7 +174,6 @@ def step_2_analytic(learning_rate:float)->tuple:
 
     while abs(derivative_slope)>0.0001 or abs(derivative_intercept)>0.0001:
         #while both derivatives still being a big number
-
 
         derivative_slope, derivative_intercept = analytic_derivative(points, guessed_slope, guessed_intercept)
         step_intercept = -learning_rate * derivative_intercept
